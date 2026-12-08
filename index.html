@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-08b";
+<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-08c";
 (function(){try{fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=h.match(/PFO_VERSAO="([^"]+)"/);
  if(m&&m[1]!==window.PFO_VERSAO){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.href)}}).catch(()=>{})}catch(e){}})();</script>
 
@@ -231,7 +231,7 @@ const MS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez
 function analisar(d){
   const y=hojeD().getFullYear(),t=hojeD(),out={venc:[],avenc:[]};
   const pay=(c,y)=>{const a=(c.p&&c.p[y])||[];return Array.from({length:12},(_,i)=>a[i]==null?"":a[i])};
-  const ativo=c=>c.status==="ATIVO"||c.status==="NEGATIVO";
+  const ativo=c=>!c.oculto&&(c.status==="ATIVO"||c.status==="NEGATIVO");
   const start=c=>{if(!c.ini)return null;const p=c.ini.split("-").map(Number);let s=new Date(p[0],p[1]-1,p[2]);if(c.cob==="USA PARA PAGAR")s=new Date(p[0],p[1],1);return s};
   const inWin=(c,y,m)=>{const s=start(c);return !s||s<=new Date(y,m+1,0)};
   const due=(c,y,m)=>new Date(y,m,Math.min(c.dia||1,new Date(y,m+1,0).getDate()));
@@ -344,7 +344,7 @@ function pxCfgPreencher(){for(const k of["online","painel"]){const c=CFG.px[k];$
 function pxCfgLer(){for(const k of["online","painel"])CFG.px[k]={tipo:$("#ptp_"+k).value,chave:$("#pky_"+k).value.trim(),banco:$("#pbk_"+k).value.trim(),nome:$("#pnm_"+k).value.trim()||CFG_PADRAO.px[k].nome,favorecido:$("#pfv_"+k).value.trim()||$("#pnm_"+k).value.trim()||CFG_PADRAO.px[k].favorecido,msg:$("#pms_"+k).value.trim(),recibo:$("#prc_"+k).value.trim()||CFG_PADRAO.px[k].recibo};CFG.cidade=$("#pcid").value.trim()||"PORTO FRANCO"}
 let PXDOCS={};
 async function pxListar(){const mod=$("#pxmod").value;try{const s=await PFO.db.doc(mod).get();PXDOCS[mod]=s.exists?s.data():{clientes:{}};
-  const cl=Object.entries(PXDOCS[mod].clientes||{}).filter(([i,c])=>c.status==="ATIVO"||c.status==="NEGATIVO").sort((a,b)=>(a[1].nome||"").localeCompare(b[1].nome||""));
+  const cl=Object.entries(PXDOCS[mod].clientes||{}).filter(([i,c])=>!c.oculto&&(c.status==="ATIVO"||c.status==="NEGATIVO")).sort((a,b)=>(a[1].nome||"").localeCompare(b[1].nome||""));
   $("#pxcli").innerHTML=cl.map(([i,c])=>`<option value="${esc(i)}">${esc(c.nome)} · ${brl(c.valor||0)}</option>`).join("")||"<option value=''>Nenhum cliente ativo</option>"}catch(e){}}
 document.addEventListener("change",e=>{if(e.target.id==="pxmod")pxListar()});
 document.addEventListener("click",async e=>{
@@ -446,6 +446,6 @@ async function usuarios(eu){
     const x=await sb().rpc("mudar_papel",{p_login:s.dataset.pa,p_papel:s.value});toast(x.error?msgErro(x.error):"Acesso alterado.");if(x.error)usuarios(eu)}}
 iniciar();
 </script>
-<script src="anim.js?v=20261208b"></script>
+<script src="anim.js?v=20261208c"></script>
 </body>
 </html>

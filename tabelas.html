@@ -154,5 +154,6 @@ window.addEventListener("beforeunload",e=>{if(S.dirty){e.preventDefault();e.retu
   const u=await window.claude.use("user");S.ro=!u.isOwner();document.body.classList.toggle("ro",S.ro);
   if(S.ro)$("#info").textContent="Seu acesso é somente consulta.";preencherAnos();abrir()})();
 </script>
+<script src="anim.js?v=20261208c"></script>
 </body>
 </html>

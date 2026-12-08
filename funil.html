@@ -139,5 +139,6 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("button")
   try{const c=await S.db.doc("config/main").get();if(c.exists)S.cfg=c.data()}catch(e){}
   S.db.doc("funil/main").onSnapshot(s=>{S.itens=(s.exists&&s.data().itens)||[];render()},()=>{$("#lista").innerHTML='<div class="card vazio">Sem acesso aos dados.</div>'})})();
 </script>
+<script src="anim.js?v=20261208c"></script>
 </body>
 </html>
