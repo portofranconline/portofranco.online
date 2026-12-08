@@ -103,7 +103,7 @@ section{position:relative}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
 @media (max-width:860px){
   .hero-in{grid-template-columns:1fr;padding-top:92px;gap:8px}
-  .stage{order:-1;height:300px}
+  .stage{display:none}
   .badge{width:220px;padding:18px 20px;border-radius:22px}
   .fl-a{width:28%;left:2%}.fl-b{width:42%;right:0}
   .fl-c{padding:10px 12px}.fl-c b{font-size:22px}
@@ -336,6 +336,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .fx .team-cap{position:absolute;left:0;right:0;bottom:8vh}
 .fx .team-cap .lead{font-size:clamp(20px,2.2vw,28px);color:#fff}
 @media (max-width:860px){.fx .team-ph{inset:auto 0;top:50%;translate:0 -50%}.fx .team-ph img{height:auto;aspect-ratio:3/2}.fx .team-head{top:86px}.fx .team-cap{bottom:7vh}}
+.team-ph{will-change:clip-path,transform}
+.team-ph img{will-change:transform,filter}
+.team-gr{position:absolute;inset:-10% 0;width:40%;left:30%;background:linear-gradient(100deg,transparent,rgba(255,214,150,.38),transparent);mix-blend-mode:screen;pointer-events:none;transform:skewX(-18deg)}
+.team-sh{display:none}
+.team-head .tw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.team-head .tc{display:inline-block}
 /* ===== ícones animados ===== */
 .cico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(11,127,147,.1);color:var(--teal);margin-bottom:14px}
 .cnt.hl .cico{background:rgba(34,211,238,.14);color:var(--cyan)}
@@ -406,8 +412,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
       </div>
     </div>
     <div class="stage" aria-hidden="true">
-      <div class="badge" data-speed="-.4"><img src="logo-branco.png" alt=""></div>
-      <div class="fl fl-c" data-speed="-2"><b class="num" data-k="abertura.seloNumero"></b><span data-k="abertura.seloTexto"></span></div>
     </div>
   </div>
   <div class="hint" aria-hidden="true"><i></i>Role para conhecer</div>
@@ -748,14 +752,11 @@ if(!FX){
  gsap.from('.word .ch',{yPercent:110,opacity:0,rotate:8,duration:1,ease:'expo.out',stagger:.04,delay:.15});
  gsap.from('.word .l2',{clipPath:'inset(0 100% 0 0)',x:-30,duration:1.3,ease:'expo.out',delay:.65});
  gsap.from('.hero .lead,.hero .cta-row',{y:30,opacity:0,duration:.9,stagger:.12,delay:.7,ease:'power3.out'});
- gsap.from('.badge',{scale:.4,opacity:0,duration:1.2,delay:.3,ease:'back.out(1.6)'});
  gsap.from('.fl',{y:80,opacity:0,duration:1.1,stagger:.12,delay:.5,ease:'power3.out'});
  gsap.from('.tri',{scale:.6,opacity:0,rotate:-20,duration:1.6,ease:'expo.out'});
  const ht=gsap.timeline({scrollTrigger:{trigger:'.hero',start:'top top',end:'+=90%',scrub:1,pin:true}});
  const F=(sel,a,b,at)=>ht.fromTo(sel,a,Object.assign({ease:'none'},b),at);
  F('.hero-copy',{y:0,opacity:1},{y:-140,opacity:0},0);
- F('.fl-c',{y:0,opacity:1},{y:-240,opacity:0},0);
- F('.badge',{scale:1,opacity:1},{scale:.2,opacity:0},.1);
  F('.hint',{opacity:1},{opacity:0,duration:.1},0);
  F('.tri',{scale:1,rotate:0,xPercent:0},{scale:9,xPercent:-30,ease:'power2.in'},0);
  F('.tri',{opacity:1},{opacity:0,duration:.3},.55);
@@ -814,15 +815,26 @@ if(!FX){
  gsap.from('.benefits li',{y:50,opacity:0,duration:.9,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'.benefits',start:'top 80%'}});
  $$('.benefits li').forEach(li=>{gsap.timeline({scrollTrigger:{trigger:li,start:'top 88%'}}).from($('.check',li),{scale:0,rotate:-140,duration:.7,ease:'back.out(2.2)'},.25).fromTo($('.check path',li),{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,duration:.55,ease:'power2.out'},'-=.25')});
 
- // equipe: a foto abre do cartão para a tela inteira
+ // equipe: entrada em camadas — cortina diagonal, foto em profundidade, título letra a letra, luz que atravessa
  const tmob=matchMedia('(max-width:860px)').matches;
- const tm=gsap.timeline({scrollTrigger:{trigger:'#equipe',start:'top top',end:'+=220%',scrub:1,pin:true}});
- tm.fromTo('.team-ph',{clipPath:tmob?'inset(12% 16% 12% 16% round 26px)':'inset(24% 17% 20% 17% round 36px)'},{clipPath:tmob?'inset(0% 0% 0% 0% round 0px)':'inset(0% 0% 0% 0% round 0px)',ease:'power1.inOut',duration:1},0)
-   .fromTo('.team-ph img',{scale:1.35},{scale:1,ease:'none',duration:1.1},0)
-   .to('.team-head',{yPercent:-70,opacity:0,duration:.35},.2)
-   .fromTo('.team-ph',{'--sh':0},{'--sh':1,duration:.5},.7)
-   .fromTo('.team-cap',{y:70,opacity:0},{y:0,opacity:1,duration:.5},.85)
-   .to({},{duration:.5});
+ const tph=$('.team-ph'),tim=$('.team-ph img');
+ if(tph&&!$('.team-sh',tph)){tph.insertAdjacentHTML('beforeend','<i class="team-sh" aria-hidden="true"></i><i class="team-gr" aria-hidden="true"></i>')}
+ const tt=$('#equipe .team-head .h2');
+ if(tt&&!tt.dataset.split){tt.dataset.split=1;tt.innerHTML=tt.textContent.split(' ').map(w=>`<span class="tw"><span class="tc">${esc(w)}</span></span>`).join(' ')}
+ gsap.from('#equipe .team-head .kick',{y:30,opacity:0,letterSpacing:'.6em',duration:1,ease:'expo.out',scrollTrigger:{trigger:'#equipe',start:'top 75%'}});
+ gsap.from('#equipe .tc',{yPercent:115,rotate:6,duration:1.1,ease:'expo.out',stagger:.07,scrollTrigger:{trigger:'#equipe',start:'top 70%'}});
+ const tm=gsap.timeline({scrollTrigger:{trigger:'#equipe',start:'top top',end:'+=260%',scrub:1.2,pin:true,anticipatePin:1}});
+ tm.fromTo(tph,{clipPath:tmob?'polygon(50% 18%, 50% 18%, 50% 82%, 50% 82%)':'polygon(50% 30%, 50% 30%, 50% 70%, 50% 70%)',rotate:-4,scale:.78},{clipPath:tmob?'polygon(12% 14%, 88% 10%, 92% 86%, 8% 90%)':'polygon(18% 22%, 84% 16%, 88% 80%, 14% 86%)',rotate:0,scale:.92,ease:'power3.out',duration:.45},0)
+   .fromTo(tim,{scale:1.6,filter:'blur(14px) saturate(0) brightness(.6)'},{scale:1.25,filter:'blur(0px) saturate(1.1) brightness(1)',ease:'power2.out',duration:.5},0)
+   .fromTo('.team-gr',{xPercent:-120},{xPercent:120,ease:'power1.inOut',duration:.55},.2)
+   .to(tph,{clipPath:'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',scale:1,ease:'power2.inOut',duration:.5},.45)
+   .to(tim,{scale:1,ease:'none',duration:.6},.45)
+   .to('#equipe .team-head',{yPercent:-90,opacity:0,filter:'blur(8px)',duration:.35},.4)
+   .fromTo(tph,{'--sh':0},{'--sh':1,duration:.4},.75)
+   .fromTo('.team-cap .lead',{y:80,opacity:0,clipPath:'inset(100% 0 0 0)'},{y:0,opacity:1,clipPath:'inset(0% 0 0 0)',ease:'power3.out',duration:.45},.85)
+   .to({},{duration:.45});
+ // leve movimento da foto acompanhando o mouse (só computador)
+ if(!tmob&&tph)tph.addEventListener('pointermove',e=>{const r=tph.getBoundingClientRect();gsap.to(tim,{xPercent:(e.clientX-r.left)/r.width*4-2,yPercent:(e.clientY-r.top)/r.height*4-2,duration:.8,ease:'power3.out',overwrite:'auto'})});
 
  // vitrine: a rolagem move os serviços; o do centro cresce e a barra de progresso avança
  const railSec=$('#servicos');
@@ -954,12 +966,12 @@ if(!FX){
   <form class="lg-box" id="lgForm" autocomplete="on">
     <img class="lg-logo" src="logo-branco.png" alt="Porto Franco Online">
     <h2 id="lgT">Acesso do administrador</h2>
-    <p class="lg-sub" id="lgSub">Entre com seu usuário e senha para editar o site.</p>
-    <label>Usuário<input id="lgU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <p class="lg-sub" id="lgSub">Só o administrador entra. Use o e-mail e a senha do sistema Porto Franco Online.</p>
+    <label>E-mail<input id="lgU" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="portofranconline@gmail.com"></label>
     <label>Senha<input id="lgP" name="password" type="password" autocomplete="current-password"></label>
-    <label id="lgP2w" hidden>Repita a senha<input id="lgP2" type="password" autocomplete="new-password"></label>
-    <div class="lg-msg" id="lgMsg" role="status" aria-live="polite"></div>
+        <div class="lg-msg" id="lgMsg" role="status" aria-live="polite"></div>
     <button class="ed-save" type="submit" id="lgGo">Entrar</button>
+    <a class="lg-back" href="https://portofranconline.github.io/portofranco.online/" target="_blank" rel="noopener">Esqueci minha senha</a>
     <button class="lg-back" type="button" id="lgBack">Voltar ao site</button>
   </form>
 </div>
@@ -977,7 +989,6 @@ const KEY='pfo-painel-rascunho';
 const PREV={},FOTOS=new Set();let W=JSON.parse(JSON.stringify(ORIG)),tab=0,dirty=false,busy=false,assets=null,art=null;
 const ART=[['ig','Print do perfil do Instagram'],['feed','Desenho do feed'],['st','Prints dos Stories'],['vid','Vídeo (play)'],['ev','Evento ao vivo'],['ina','Inauguração (fita)'],['promo','Oferta (%)'],['wa','Conversa de WhatsApp'],['par','Parceria (círculos)']];
 const TABS=[
- {n:'Acesso',special:'acesso',hint:'Usuário e senha da janela que abre ao clicar na logo. A senha fica guardada embaralhada: ninguém consegue lê-la na página.'},
  {n:'Contato',hint:'WhatsApp, Instagram e responsável. Os botões de WhatsApp do site inteiro usam o número abaixo.',f:[
   ['contato.whats','Número do WhatsApp dos botões (com 55 e DDD, ex.: 5599981150506)'],
   ['contato.whatsTexto','WhatsApp como aparece escrito no site'],
@@ -991,8 +1002,6 @@ const TABS=[
  {n:'Abertura e fotos',hint:'Primeira tela do site e as fotos do perfil.',f:[
   ['abertura.frase','Frase embaixo de PORTO FRANCO ONLINE','area'],
   ['abertura.botao','Texto do botão verde'],
-  ['abertura.seloNumero','Selo flutuante: número (ex.: 247 mil)'],
-  ['abertura.seloTexto','Selo flutuante: texto (ex.: seguidores)'],
   ['imagens.perfil','Print do perfil do Instagram','img'],
   ['imagens.stories','Prints dos Stories','img']]},
  {n:'Mapa',hint:'As 4 frases que aparecem enquanto o mapa se aproxima de Porto Franco.',list:'mapa',fixed:true,label:'Etapa',f:[['local','Etiqueta pequena'],['titulo','Título'],['texto','Texto','area']]},
@@ -1037,7 +1046,6 @@ function field(obj,path,label,type,canClear){
 function drawTabs(){$('#edTabs').replaceChildren(...TABS.map((t,i)=>h('button',{type:'button',className:i===tab?'on':'',on:{click:()=>{tab=i;drawTabs();drawBody();$('#edBody').scrollTop=0}}},t.n)))}
 function drawBody(){
  const T=TABS[tab],b=$('#edBody');
- if(T.special==='acesso'){drawAccess(b,T);return}
  const out=[h('h3',null,T.n)];
  out.push(T.hint?h('p',{className:'ed-hint'},T.hint):h('div',{style:'height:14px'}));
  (T.f2?(T.f||[]):(T.list?[]:T.f)).forEach(([p,l,ty])=>out.push(field(W,p,l,ty)));
@@ -1074,6 +1082,7 @@ async function buildHtml(obj){
  let html='';
  for(const u of [location.href.split('#')[0],'index.html']){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('id="siteData"')){html=t;break}}}catch(x){}}
  if(!html)throw {code:'leitura'};
+ obj=Object.assign({},obj);delete obj.admin;
  const json=JSON.stringify(obj).replace(/</g,'\\u003c');
  const novo=html.replace(/(<script type="application\/json" id="siteData">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
  if(novo===html)throw {code:'leitura'};
@@ -1087,54 +1096,34 @@ async function baixar(obj){
 }
 const avisoGit=()=>'Arquivo index.html baixado. Envie ele para a pasta do site no GitHub, no lugar do atual'+(FOTOS.size?(', junto com as fotos: '+[...FOTOS].join(', ')):'')+'. Depois de 1 a 2 minutos o site atualiza.';
 const errMsg=c=>c==='conflict'?'O site foi atualizado em outro lugar ao mesmo tempo. Ele vai recarregar; é só tentar de novo.':(c==='not_writer'||c==='not_granted')?'Sua conta não tem permissão para publicar este site.':c==='capability_disabled'?'Este link não permite salvar pelo próprio site.':c==='leitura'?'Não consegui ler a página atual. Recarregue e tente de novo.':'Não foi possível salvar agora ('+(c||'erro')+'). Tente de novo em instantes.';
-/* ---- usuário e senha (PBKDF2, só o código embaralhado fica na página) ---- */
-const OKK='pfo-admin-ok',enc=new TextEncoder();
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(pw,salt,it){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256))}
-async function makeAdmin(u,pw){const s=crypto.getRandomValues(new Uint8Array(16)),it=210000;return {u:u.trim().toLowerCase(),s:b64(s),i:it,h:await derive(pw,s,it)}}
-async function checkAdmin(u,pw){const a=ORIG.admin;if(!a||u.trim().toLowerCase()!==a.u)return false;return (await derive(pw,unb64(a.s),a.i))===a.h}
-const pwProblem=(u,pw,pw2)=>!u.trim()?'Escolha um usuário.':pw.length<8?'A senha precisa ter pelo menos 8 caracteres.':pw!==pw2?'As duas senhas não são iguais.':'';
+/* ---- acesso: só o administrador, pela conta do sistema (Supabase) ---- */
+const OKK='pfo-admin-ok',ADMIN='portofranconline@gmail.com';
+const SB_URL='https://lbvhvusppihzwtptgnxx.supabase.co',SB_KEY='sb_publishable_E80gXBXwY-LFXePQ-Pyfyw_024aYYmP';
+let sbc=null;
+function sbLoad(){return sbc?Promise.resolve(sbc):new Promise((ok,no)=>{const go=()=>{try{sbc=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});ok(sbc)}catch(e){no(e)}};if(window.supabase&&window.supabase.createClient)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=go;s.onerror=()=>no(new Error('rede'));document.head.append(s)})}
 let fails=0,lockUntil=0;
 function lmsg(t,ok){const m=$('#lgMsg');m.textContent=t;m.className='lg-msg'+(ok?' ok':'')}
 function gate(){
- if(sessionStorage.getItem(OKK)==='1'&&ORIG.admin){open();return}
- const first=!ORIG.admin;
- $('#lgT').textContent=first?'Criar acesso do administrador':'Acesso do administrador';
- $('#lgSub').textContent=first?'Primeira vez: escolha o usuário e a senha que vão abrir o painel de edição.':'Entre com seu usuário e senha para editar o site.';
- $('#lgP2w').hidden=!first;$('#lgP').autocomplete=first?'new-password':'current-password';
- $('#lgGo').textContent=first?'Criar acesso':'Entrar';
- $('#lgForm').reset();lmsg('');$('#lg').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('#lgU').focus(),50);
+ if(sessionStorage.getItem(OKK)==='1'){open();return}
+ $('#lgForm').reset();lmsg('');$('#lg').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('#lgP').focus(),50);
 }
 function closeGate(){$('#lg').hidden=true;if($('#ed').hidden)document.documentElement.style.overflow=''}
 $('#lgBack').onclick=closeGate;
 $('#lgForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
- const u=$('#lgU').value,pw=$('#lgP').value,first=!ORIG.admin;
- if(!window.crypto||!crypto.subtle){lmsg('Este navegador não permite o login seguro. Abra pelo Chrome ou Safari atualizado.');return}
- if(first){
-  const pr=pwProblem(u,pw,$('#lgP2').value);if(pr){lmsg(pr);return}
-  if(!art){W=JSON.parse(JSON.stringify(ORIG));W.admin=await makeAdmin(u,pw);sessionStorage.setItem(OKK,'1');closeGate();open();touch();msg('Acesso criado. Faça as alterações que quiser e toque em "Salvar" para baixar o arquivo do site.','ok');return}
-  busy=true;$('#lgGo').disabled=true;lmsg('Criando acesso…',true);
-  try{const d=JSON.parse(JSON.stringify(ORIG));d.admin=await makeAdmin(u,pw);await publishData(d);sessionStorage.setItem(OKK,'1');lmsg('Acesso criado! O site vai recarregar; depois toque na logo de novo.',true)}
-  catch(err){lmsg(errMsg(err&&err.code))}finally{busy=false;$('#lgGo').disabled=false}
-  return;
- }
+ const u=$('#lgU').value.trim().toLowerCase(),pw=$('#lgP').value;
+ if(u!==ADMIN){lmsg('Só o administrador ('+ADMIN+') pode entrar.');return}
+ if(!pw){lmsg('Digite a senha.');return}
  if(Date.now()<lockUntil){lmsg('Muitas tentativas. Aguarde '+Math.ceil((lockUntil-Date.now())/1000)+' segundos.');return}
  $('#lgGo').disabled=true;lmsg('Conferindo…',true);
- const ok=await checkAdmin(u,pw).catch(()=>false);
+ let ok=false,erro='';
+ try{const c=await sbLoad();const r=await c.auth.signInWithPassword({email:u,password:pw});ok=!r.error&&r.data&&r.data.user&&String(r.data.user.email).toLowerCase()===ADMIN;if(r.error&&!/invalid/i.test(r.error.message||''))erro=r.error.message;try{await c.auth.signOut()}catch(x){}}
+ catch(x){erro='rede'}
  $('#lgGo').disabled=false;
  if(ok){fails=0;sessionStorage.setItem(OKK,'1');closeGate();open()}
- else{fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0}lmsg('Usuário ou senha incorretos.');$('#lgP').value='';$('#lgP').focus()}
+ else if(erro==='rede'){lmsg('Sem conexão para conferir a senha. Verifique a internet e tente de novo.')}
+ else{fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0}lmsg('E-mail ou senha incorretos.');$('#lgP').value='';$('#lgP').focus()}
 });
-function drawAccess(b,T){
- const u=h('input',{type:'text',value:(W.admin&&W.admin.u)||'',autocomplete:'username'}),p1=h('input',{type:'password',autocomplete:'new-password'}),p2=h('input',{type:'password',autocomplete:'new-password'});
- b.replaceChildren(h('h3',null,T.n),h('p',{className:'ed-hint'},T.hint),
-  h('div',{className:'ed-acc'},
-   h('label',{className:'ed-f'},h('span',null,'Usuário'),u),
-   h('label',{className:'ed-f'},h('span',null,'Nova senha (mínimo 8 caracteres)'),p1),
-   h('label',{className:'ed-f'},h('span',null,'Repita a nova senha'),p2),
-   h('div',{className:'ed-f'},h('button',{type:'button',className:'ed-btn',on:{click:async()=>{const pr=pwProblem(u.value,p1.value,p2.value);if(pr){msg(pr,'err');return}W.admin=await makeAdmin(u.value,p1.value);p1.value=p2.value='';touch();msg('Novo usuário e senha prontos. Toque em "Salvar" para valer.','ok')}}},'Trocar usuário e senha'))));
-}
 async function save(){
  if(busy)return;
  const e=check();if(e){msg(e,'err');return}
