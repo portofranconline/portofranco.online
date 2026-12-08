@@ -147,12 +147,12 @@ function extras(){const C=cl();const tops=C.map(c=>({c,v:Array.from({length:12},
 
 
 /*ANUNCIE*/
-function vProLed(){return `<div class="card pfan"><div class="row"><b>📄 Proposta · Outdoor de LED</b><span class="sp"></span><button class="chip" id="anfs">⛶ Tela cheia</button></div><p class="mu">Proposta para mostrar ou enviar ao cliente. O botão 🎨 Cores fica dentro dela.</p><iframe id="anfr" data-src="proposta-led.html" data-url="../propostas/painel/" data-fn="Proposta Outdoor de LED.html" title="Proposta Outdoor de LED"></iframe><div class="g2" style="margin-top:8px"><button class="btn g" id="ancp">🔗 Copiar link da proposta</button><button class="btn" id="andl">⬇ Baixar proposta</button></div></div>`}
+function vProLed(){return `<div class="card pfan"><div class="row"><b>📄 Proposta · Outdoor de LED</b><span class="sp"></span><button class="chip" id="anfs">⛶ Tela cheia</button></div><p class="mu">Proposta para mostrar ou enviar ao cliente. O botão 🎨 Cores fica dentro dela.</p><iframe id="anfr" data-url="../propostas/painel/" data-fn="Proposta Outdoor de LED.html" title="Proposta Outdoor de LED"></iframe><div class="g2" style="margin-top:8px"><button class="btn g" id="ancp">🔗 Copiar link da proposta</button><button class="btn" id="andl">⬇ Baixar proposta</button></div></div>`}
 
 const ANURL="../propostas/online/";let ANH=null;
-const ANC={};const anSrc=()=>{const f=$("#anfr");return f&&f.dataset.src||"anuncie.html"};const anUrl=()=>{const f=$("#anfr");return new URL(f&&f.dataset.url||ANURL,location.href).href};
+const ANC={};const anSrc=()=>{const f=$("#anfr");return f&&f.dataset.src||"../propostas/painel/index.html"};const anUrl=()=>{const f=$("#anfr");return new URL(f&&f.dataset.url||ANURL,location.href).href};
 async function anGet(){const k=anSrc();if(ANC[k]==null){const r=await fetch(k);if(!r.ok)throw 0;ANC[k]=await r.text()}return ANC[k]}
-async function anLoad(){const f=$("#anfr");if(!f||f.dataset.ok)return;f.dataset.ok=1;try{f.srcdoc=await anGet()}catch(e){f.replaceWith(Object.assign(document.createElement("p"),{className:"mu",textContent:"Não consegui carregar a página. Abra pelo link: "+anUrl()}))}}
+async function anLoad(){const f=$("#anfr");if(!f||f.dataset.ok)return;f.dataset.ok=1;if(!f.dataset.src){f.src=anUrl()+"?v="+Date.now();return}try{f.srcdoc=await anGet()}catch(e){f.replaceWith(Object.assign(document.createElement("p"),{className:"mu",textContent:"Não consegui carregar a página. Abra pelo link: "+anUrl()}))}}
 document.addEventListener("click",async e=>{const b=e.target.closest("#anfs,#ancp,#andl");if(!b)return;e.stopPropagation();e.preventDefault();
  if(b.id==="anfs"){const c=b.closest(".pfan");c.classList.toggle("fs");b.textContent=c.classList.contains("fs")?"✕ Sair da tela cheia":"⛶ Tela cheia";return}
  if(b.id==="ancp"){try{await navigator.clipboard.writeText(anUrl());toast("Link copiado. A proposta abre para o cliente sem precisar de login.")}catch(x){toast(anUrl())}return}
