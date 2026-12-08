@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-08a";
+<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-08b";
 (function(){try{fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=h.match(/PFO_VERSAO="([^"]+)"/);
  if(m&&m[1]!==window.PFO_VERSAO){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.href)}}).catch(()=>{})}catch(e){}})();</script>
 
@@ -446,5 +446,6 @@ async function usuarios(eu){
     const x=await sb().rpc("mudar_papel",{p_login:s.dataset.pa,p_papel:s.value});toast(x.error?msgErro(x.error):"Acesso alterado.");if(x.error)usuarios(eu)}}
 iniciar();
 </script>
+<script src="anim.js?v=20261208b"></script>
 </body>
 </html>
