@@ -102,12 +102,12 @@ section{position:relative}
 .hero-next span{color:var(--cyan)}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
 @media (max-width:860px){
-  .hero-in{grid-template-columns:1fr;padding-top:92px;gap:8px}
+  .hero-in{grid-template-columns:1fr;padding-top:calc(84px + min(66vw,420px));gap:8px;align-self:start}
   .stage{display:none}
   .badge{width:220px;padding:18px 20px;border-radius:22px}
   .fl-a{width:28%;left:2%}.fl-b{width:42%;right:0}
   .fl-c{padding:10px 12px}.fl-c b{font-size:22px}
-  .tri{width:120vw;right:-40vw;top:24%}
+  .tri{width:min(76vw,480px);right:auto;left:50%;top:80px;translate:-50% 0}
   .hint{display:none}
 }
 
