@@ -304,12 +304,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ===== fundo que muda de cor, logo acompanhando ===== */
-:root{--pg:#06111f;--g1:#1e5bd8;--g2:#22d3ee;--lh:0deg}
+:root{--pg:#06111f;--g1:#1e5bd8;--g2:#22d3ee;--lh:0deg;--lt:#ffffff;--ba:.3}
 .bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pg);overflow:hidden}
-.bgfx i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;opacity:.3}
+.bgfx i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;opacity:var(--ba)}
 .bgfx .b1{left:-34vmax;top:-30vmax;background:radial-gradient(closest-side,var(--g1),transparent)}
 .bgfx .b2{right:-34vmax;bottom:-34vmax;background:radial-gradient(closest-side,var(--g2),transparent)}
-.fx #quem-somos,.fx #planos,.fx #depoimentos,.fx #contato,.fx #equipe{background:transparent}
+.fx #quem-somos,.fx #planos,.fx #depoimentos,.fx #contato,.fx #equipe,.fx #regiao,.fx #anunciantes{background:transparent}
+.fx .light,.fx .soft{background:var(--lt)}
 .fx .contact{border-top:0}
 .top{background:color-mix(in srgb,var(--pg) 80%,transparent)}
 .brand img,.adv-bg{filter:hue-rotate(var(--lh)) drop-shadow(0 0 14px color-mix(in srgb,var(--g2) 55%,transparent))}
@@ -865,9 +866,20 @@ if(!FX){
  // palavras gigantes deslizam com a rolagem
  $$('.bigword').forEach((w,i)=>gsap.fromTo(w,{xPercent:i%2?-30:0},{xPercent:i%2?0:-30,ease:'none',scrollTrigger:{trigger:w.parentNode.parentNode.classList.contains('pin-spacer')?w.parentNode.parentNode:w.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
  // cores do fundo e da logo mudam em sequência; índice lateral acompanha
- const TH={inicio:['#06111f','#1e5bd8','#22d3ee',0],regiao:['#0c2038','#1e5bd8','#22d3ee',15],seguidores:['#12081f','#c026d3','#f59e0b',-55],alcance:['#06111f','#1e5bd8','#22d3ee',-25],'quem-somos':['#071a33','#1e5bd8','#22d3ee',0],equipe:['#170c03','#f59e0b','#0b7f93',35],servicos:['#06111f','#1e5bd8','#22d3ee',-35],planos:['#03191c','#0b7f93','#22c55e',25],'como-funciona':['#06111f','#22d3ee','#1e5bd8',-10],anunciantes:['#030a14','#22d3ee','#22c55e',50],depoimentos:['#0b1233','#1e5bd8','#04d88b',-20],contato:['#06111f','#22d3ee','#22c55e',0]};
+ const TH={inicio:['#06111f','#1e5bd8','#22d3ee',0,'#ffffff',.3],
+  regiao:['#071f3d','#1e5bd8','#06b6d4',15,'#ffffff',.5],
+  seguidores:['#1d0736','#d946ef','#f59e0b',-55,'#ffffff',.6],
+  alcance:['#1d0736','#d946ef','#f59e0b',-40,'#fff3fa',.5],
+  'quem-somos':['#062449','#2563eb','#06b6d4',0,'#ffffff',.55],
+  equipe:['#2b1102','#f59e0b','#ef4444',35,'#ffffff',.6],
+  servicos:['#062449','#2563eb','#06b6d4',-35,'#e9fbf4',.5],
+  planos:['#03281f','#10b981','#22d3ee',25,'#ffffff',.6],
+  'como-funciona':['#03281f','#10b981','#22d3ee',-10,'#f1efff',.5],
+  anunciantes:['#14063a','#7c3aed','#22d3ee',50,'#ffffff',.6],
+  depoimentos:['#071a46','#3b82f6','#04d88b',-20,'#ffffff',.55],
+  contato:['#032118','#22c55e','#22d3ee',0,'#ffffff',.55]};
  const root=document.documentElement,tocA=$$('.toc a');
- const theme=id=>{const t=TH[id];if(t)gsap.to(root,{'--pg':t[0],'--g1':t[1],'--g2':t[2],'--lh':t[3]+'deg',duration:1.1,ease:'power2.out',overwrite:'auto'});tocA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))};
+ let curTh='';const theme=id=>{const t=TH[id];if(t&&id!==curTh){curTh=id;gsap.to(root,{'--pg':t[0],'--g1':t[1],'--g2':t[2],'--lh':t[3]+'deg','--lt':t[4],'--ba':t[5],duration:1.2,ease:'power2.out',overwrite:'auto'});gsap.fromTo('.bgfx i',{scale:.8},{scale:1,duration:1.6,ease:'expo.out',overwrite:'auto'})}tocA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))};
  $$('main>section[id],main>.pin-spacer>section[id]').forEach(sec=>{const tr=sec.parentNode.classList.contains('pin-spacer')?sec.parentNode:sec;ScrollTrigger.create({trigger:tr,start:'top 55%',end:'bottom 55%',onToggle:e=>{if(e.isActive)theme(sec.id)}})});
  theme('inicio');
  gsap.to('.bgfx .b1',{xPercent:50,yPercent:70,ease:'none',scrollTrigger:{start:0,end:'max',scrub:1}});
@@ -921,23 +933,51 @@ if(!FX){
 .ed-save{border:0;background:#16a34a;color:#fff;font:800 17px var(--display);padding:13px 24px;border-radius:12px;cursor:pointer}
 .ed-save:disabled{opacity:.5;cursor:default}
 @media (max-width:760px){.ed{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}.ed-tabs{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid #d6e0ea;padding:10px}.ed-tabs button{width:auto;flex:0 0 auto;white-space:nowrap;margin:0}.ed-open{top:70px;right:auto;left:12px;bottom:auto;padding:9px 14px;font-size:14px}.ed-top{padding:12px 14px}.ed-save{flex:1}}
-@media print{.ed,.ed-open{display:none!important}}
+@media print{.ed,.ed-open,.lg{display:none!important}}
+.lg{position:fixed;inset:0;z-index:101;display:grid;place-items:center;padding:20px;background:rgba(3,10,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lg[hidden]{display:none}
+.lg-box{width:min(400px,100%);background:#0c2038;border:1px solid #1d3d66;border-radius:24px;padding:30px 26px 22px;color:#eef4fb;box-shadow:0 40px 90px -30px rgba(0,0,0,.9);font:16px/1.45 var(--body,'DM Sans',sans-serif)}
+.lg-logo{display:block;height:46px;margin:0 auto 16px}
+.lg-box h2{margin:0 0 4px;text-align:center;font:800 22px var(--display)}
+.lg-sub{margin:0 0 20px;text-align:center;color:#a3b6cc;font-size:15px}
+.lg-box label{display:block;font-weight:700;font-size:14px;margin:0 0 14px;color:#d6e4f3}
+.lg-box input{display:block;width:100%;margin-top:6px;font:17px var(--body);padding:12px 14px;border-radius:12px;border:1.5px solid #2a5283;background:#06111f;color:#fff}
+.lg-box input:focus{outline:none;border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+.lg-msg{min-height:22px;font-size:14px;color:#fca5a5;margin:-4px 0 10px}
+.lg-msg.ok{color:#86efac}
+.lg-box .ed-save{width:100%}
+.lg-back{display:block;margin:12px auto 0;background:none;border:0;color:#a3b6cc;font:600 15px var(--body);cursor:pointer;text-decoration:underline}
+.ed-acc{max-width:520px;background:#fff;border:1px solid #d6e0ea;border-radius:16px;padding:18px 18px 6px}
 </style>
 <button class="ed-open" type="button" id="edOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Editar site</button>
+<div class="lg" id="lg" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="lg-box" id="lgForm" autocomplete="on">
+    <img class="lg-logo" src="logo-branco.png" alt="Porto Franco Online">
+    <h2 id="lgT">Acesso do administrador</h2>
+    <p class="lg-sub" id="lgSub">Entre com seu usuário e senha para editar o site.</p>
+    <label>Usuário<input id="lgU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Senha<input id="lgP" name="password" type="password" autocomplete="current-password"></label>
+    <label id="lgP2w" hidden>Repita a senha<input id="lgP2" type="password" autocomplete="new-password"></label>
+    <div class="lg-msg" id="lgMsg" role="status" aria-live="polite"></div>
+    <button class="ed-save" type="submit" id="lgGo">Entrar</button>
+    <button class="lg-back" type="button" id="lgBack">Voltar ao site</button>
+  </form>
+</div>
 <div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
-  <div class="ed-top"><h2 id="edT">Painel do site<small>Só você vê este painel. Altere as informações e toque em "Salvar e publicar".</small></h2><button class="ed-x" type="button" id="edClose">Fechar</button></div>
+  <div class="ed-top"><h2 id="edT">Painel do site<small>Só você vê este painel. Altere as informações e toque em "Salvar".</small></h2><button class="ed-x" type="button" id="edExit">Sair</button><button class="ed-x" type="button" id="edClose">Fechar</button></div>
   <nav class="ed-tabs" id="edTabs" aria-label="Partes do site"></nav>
   <div class="ed-body" id="edBody"></div>
-  <div class="ed-bot"><div class="ed-msg" id="edMsg" role="status" aria-live="polite">Nenhuma alteração ainda.</div><button class="ed-btn" type="button" id="edUndo">Desfazer tudo</button><button class="ed-save" type="button" id="edSave">Salvar e publicar</button></div>
+  <div class="ed-bot"><div class="ed-msg" id="edMsg" role="status" aria-live="polite">Nenhuma alteração ainda.</div><button class="ed-btn" type="button" id="edUndo">Desfazer tudo</button><button class="ed-save" type="button" id="edSave">Salvar</button></div>
 </div>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
 const ORIG=JSON.parse($('#siteData').textContent);
 const KEY='pfo-painel-rascunho';
-let W=JSON.parse(JSON.stringify(ORIG)),tab=0,dirty=false,busy=false,assets=null,art=null;
+const PREV={},FOTOS=new Set();let W=JSON.parse(JSON.stringify(ORIG)),tab=0,dirty=false,busy=false,assets=null,art=null;
 const ART=[['ig','Print do perfil do Instagram'],['feed','Desenho do feed'],['st','Prints dos Stories'],['vid','Vídeo (play)'],['ev','Evento ao vivo'],['ina','Inauguração (fita)'],['promo','Oferta (%)'],['wa','Conversa de WhatsApp'],['par','Parceria (círculos)']];
 const TABS=[
+ {n:'Acesso',special:'acesso',hint:'Usuário e senha da janela que abre ao clicar na logo. A senha fica guardada embaralhada: ninguém consegue lê-la na página.'},
  {n:'Contato',hint:'WhatsApp, Instagram e responsável. Os botões de WhatsApp do site inteiro usam o número abaixo.',f:[
   ['contato.whats','Número do WhatsApp dos botões (com 55 e DDD, ex.: 5599981150506)'],
   ['contato.whatsTexto','WhatsApp como aparece escrito no site'],
@@ -969,7 +1009,7 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 function h(t,a,...c){const e=document.createElement(t);if(a)for(const k in a){if(k==='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k in e&&k!=='list')e[k]=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>x!=null&&e.append(x));return e}
 function msg(t,c){const m=$('#edMsg');m.textContent=t;m.className='ed-msg'+(c?' '+c:'')}
-function touch(){dirty=true;msg('Alterações não publicadas. Toque em "Salvar e publicar" quando terminar.');try{sessionStorage.setItem(KEY,JSON.stringify(W))}catch(e){}}
+function touch(){dirty=true;msg('Alterações não salvas. Toque em "Salvar" quando terminar.');try{sessionStorage.setItem(KEY,JSON.stringify(W))}catch(e){}}
 function field(obj,path,label,type,canClear){
  const val=get(obj,path)??'';
  const upd=v=>{set(obj,path,v);touch()};
@@ -978,12 +1018,12 @@ function field(obj,path,label,type,canClear){
  if(type==='img'||type==='file'){
   const isImg=type==='img',wrap=h('div',{className:'ed-img'});
   const draw=()=>{const v=get(obj,path)||'';wrap.replaceChildren(
-   isImg?(v?h('img',{src:v,alt:''}):h('span',{className:'ed-file'},'Sem foto')):h('span',{className:'ed-file'},v?('Arquivo atual: '+decodeURIComponent(v.split('/').pop())):'Nenhum arquivo'),
+   isImg?(v?h('img',{src:PREV[v]||v,alt:''}):h('span',{className:'ed-file'},'Sem foto')):h('span',{className:'ed-file'},v?('Arquivo atual: '+decodeURIComponent(v.split('/').pop())):'Nenhum arquivo'),
    h('button',{type:'button',className:'ed-btn',on:{click:()=>inp.click()}},isImg?'Trocar foto':'Enviar arquivo novo'),
    canClear&&v?h('button',{type:'button',className:'ed-btn del',on:{click:()=>{upd('');draw()}}},'Tirar foto'):null)};
   const inp=h('input',{type:'file',accept:isImg?'image/*':(path.endsWith('pdf')?'application/pdf,.pdf':'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),hidden:true,on:{change:async e=>{
    const f=e.target.files[0];if(!f)return;
-   if(!assets){msg('Para enviar arquivos, abra o site pelo Claude com a sua conta.','err');return}
+   if(!assets){const nm=encodeURIComponent(f.name);PREV[nm]=URL.createObjectURL(f);FOTOS.add(f.name);set(obj,path,nm);touch();draw();msg('Foto escolhida. Ao salvar, envie também "'+f.name+'" para a mesma pasta do site no GitHub.');inp.value='';return}
    msg('Enviando '+f.name+'…');
    try{const r=await assets.upload(f);set(obj,path,r.url);if(type==='file')set(obj,path+'B64',false);touch();draw();msg('Arquivo enviado. Falta "Salvar e publicar".')}
    catch(err){msg('Não foi possível enviar ('+(err&&err.code||'erro')+'). Tente um arquivo menor que 20 MB.','err')}
@@ -997,6 +1037,7 @@ function field(obj,path,label,type,canClear){
 function drawTabs(){$('#edTabs').replaceChildren(...TABS.map((t,i)=>h('button',{type:'button',className:i===tab?'on':'',on:{click:()=>{tab=i;drawTabs();drawBody();$('#edBody').scrollTop=0}}},t.n)))}
 function drawBody(){
  const T=TABS[tab],b=$('#edBody');
+ if(T.special==='acesso'){drawAccess(b,T);return}
  const out=[h('h3',null,T.n)];
  out.push(T.hint?h('p',{className:'ed-hint'},T.hint):h('div',{style:'height:14px'}));
  (T.f2?(T.f||[]):(T.list?[]:T.f)).forEach(([p,l,ty])=>out.push(field(W,p,l,ty)));
@@ -1029,39 +1070,98 @@ function check(){
  for(const n of W.numeros)if(!/^\d+(,\d+)?$/.test(String(n.valor).trim()))return 'Confira o número "'+n.valor+'" em Números. Use só algarismos e vírgula (ex.: 61,6).';
  return '';
 }
+async function buildHtml(obj){
+ let html='';
+ for(const u of [location.href.split('#')[0],'index.html']){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('id="siteData"')){html=t;break}}}catch(x){}}
+ if(!html)throw {code:'leitura'};
+ const json=JSON.stringify(obj).replace(/</g,'\\u003c');
+ const novo=html.replace(/(<script type="application\/json" id="siteData">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ if(novo===html)throw {code:'leitura'};
+ return novo;
+}
+async function publishData(obj){await art.publish(await buildHtml(obj))}
+async function baixar(obj){
+ const novo=await buildHtml(obj);
+ const a=h('a',{href:URL.createObjectURL(new Blob([novo],{type:'text/html'})),download:'index.html'});
+ document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+const avisoGit=()=>'Arquivo index.html baixado. Envie ele para a pasta do site no GitHub, no lugar do atual'+(FOTOS.size?(', junto com as fotos: '+[...FOTOS].join(', ')):'')+'. Depois de 1 a 2 minutos o site atualiza.';
+const errMsg=c=>c==='conflict'?'O site foi atualizado em outro lugar ao mesmo tempo. Ele vai recarregar; é só tentar de novo.':(c==='not_writer'||c==='not_granted')?'Sua conta não tem permissão para publicar este site.':c==='capability_disabled'?'Este link não permite salvar pelo próprio site.':c==='leitura'?'Não consegui ler a página atual. Recarregue e tente de novo.':'Não foi possível salvar agora ('+(c||'erro')+'). Tente de novo em instantes.';
+/* ---- usuário e senha (PBKDF2, só o código embaralhado fica na página) ---- */
+const OKK='pfo-admin-ok',enc=new TextEncoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt,it){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256))}
+async function makeAdmin(u,pw){const s=crypto.getRandomValues(new Uint8Array(16)),it=210000;return {u:u.trim().toLowerCase(),s:b64(s),i:it,h:await derive(pw,s,it)}}
+async function checkAdmin(u,pw){const a=ORIG.admin;if(!a||u.trim().toLowerCase()!==a.u)return false;return (await derive(pw,unb64(a.s),a.i))===a.h}
+const pwProblem=(u,pw,pw2)=>!u.trim()?'Escolha um usuário.':pw.length<8?'A senha precisa ter pelo menos 8 caracteres.':pw!==pw2?'As duas senhas não são iguais.':'';
+let fails=0,lockUntil=0;
+function lmsg(t,ok){const m=$('#lgMsg');m.textContent=t;m.className='lg-msg'+(ok?' ok':'')}
+function gate(){
+ if(sessionStorage.getItem(OKK)==='1'&&ORIG.admin){open();return}
+ const first=!ORIG.admin;
+ $('#lgT').textContent=first?'Criar acesso do administrador':'Acesso do administrador';
+ $('#lgSub').textContent=first?'Primeira vez: escolha o usuário e a senha que vão abrir o painel de edição.':'Entre com seu usuário e senha para editar o site.';
+ $('#lgP2w').hidden=!first;$('#lgP').autocomplete=first?'new-password':'current-password';
+ $('#lgGo').textContent=first?'Criar acesso':'Entrar';
+ $('#lgForm').reset();lmsg('');$('#lg').hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('#lgU').focus(),50);
+}
+function closeGate(){$('#lg').hidden=true;if($('#ed').hidden)document.documentElement.style.overflow=''}
+$('#lgBack').onclick=closeGate;
+$('#lgForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const u=$('#lgU').value,pw=$('#lgP').value,first=!ORIG.admin;
+ if(!window.crypto||!crypto.subtle){lmsg('Este navegador não permite o login seguro. Abra pelo Chrome ou Safari atualizado.');return}
+ if(first){
+  const pr=pwProblem(u,pw,$('#lgP2').value);if(pr){lmsg(pr);return}
+  if(!art){W=JSON.parse(JSON.stringify(ORIG));W.admin=await makeAdmin(u,pw);sessionStorage.setItem(OKK,'1');closeGate();open();touch();msg('Acesso criado. Faça as alterações que quiser e toque em "Salvar" para baixar o arquivo do site.','ok');return}
+  busy=true;$('#lgGo').disabled=true;lmsg('Criando acesso…',true);
+  try{const d=JSON.parse(JSON.stringify(ORIG));d.admin=await makeAdmin(u,pw);await publishData(d);sessionStorage.setItem(OKK,'1');lmsg('Acesso criado! O site vai recarregar; depois toque na logo de novo.',true)}
+  catch(err){lmsg(errMsg(err&&err.code))}finally{busy=false;$('#lgGo').disabled=false}
+  return;
+ }
+ if(Date.now()<lockUntil){lmsg('Muitas tentativas. Aguarde '+Math.ceil((lockUntil-Date.now())/1000)+' segundos.');return}
+ $('#lgGo').disabled=true;lmsg('Conferindo…',true);
+ const ok=await checkAdmin(u,pw).catch(()=>false);
+ $('#lgGo').disabled=false;
+ if(ok){fails=0;sessionStorage.setItem(OKK,'1');closeGate();open()}
+ else{fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0}lmsg('Usuário ou senha incorretos.');$('#lgP').value='';$('#lgP').focus()}
+});
+function drawAccess(b,T){
+ const u=h('input',{type:'text',value:(W.admin&&W.admin.u)||'',autocomplete:'username'}),p1=h('input',{type:'password',autocomplete:'new-password'}),p2=h('input',{type:'password',autocomplete:'new-password'});
+ b.replaceChildren(h('h3',null,T.n),h('p',{className:'ed-hint'},T.hint),
+  h('div',{className:'ed-acc'},
+   h('label',{className:'ed-f'},h('span',null,'Usuário'),u),
+   h('label',{className:'ed-f'},h('span',null,'Nova senha (mínimo 8 caracteres)'),p1),
+   h('label',{className:'ed-f'},h('span',null,'Repita a nova senha'),p2),
+   h('div',{className:'ed-f'},h('button',{type:'button',className:'ed-btn',on:{click:async()=>{const pr=pwProblem(u.value,p1.value,p2.value);if(pr){msg(pr,'err');return}W.admin=await makeAdmin(u.value,p1.value);p1.value=p2.value='';touch();msg('Novo usuário e senha prontos. Toque em "Salvar" para valer.','ok')}}},'Trocar usuário e senha'))));
+}
 async function save(){
  if(busy)return;
  const e=check();if(e){msg(e,'err');return}
- if(!dirty){msg('Nada para publicar.');return}
- if(!art){msg('Para salvar, abra o site pelo Claude com a sua conta.','err');return}
+ if(!dirty){msg('Nada para salvar.');return}
+ if(!art){busy=true;$('#edSave').disabled=true;try{await baixar(W);try{sessionStorage.removeItem(KEY)}catch(x){}dirty=false;msg(avisoGit(),'ok')}catch(err){msg(errMsg(err&&err.code),'err')}finally{busy=false;$('#edSave').disabled=false}return}
  busy=true;$('#edSave').disabled=true;msg('Publicando…');
  try{
-  let html='';
-  for(const u of [location.href.split('#')[0],'index.html']){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('id="siteData"')){html=t;break}}}catch(x){}}
-  if(!html)throw {code:'leitura'};
-  const json=JSON.stringify(W).replace(/</g,'\\u003c');
-  const novo=html.replace(/(<script type="application\/json" id="siteData">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
-  if(novo===html)throw {code:'leitura'};
-  await art.publish(novo);
+  await publishData(W);
   try{sessionStorage.removeItem(KEY)}catch(x){}
   dirty=false;msg('Publicado! O site vai recarregar com as informações novas.','ok');
  }catch(err){
   const c=err&&err.code;
-  msg(c==='conflict'?'O site foi atualizado em outro lugar ao mesmo tempo. Ele vai recarregar; suas alterações continuam guardadas, é só abrir o painel de novo.':
-      (c==='not_writer'||c==='not_granted')?'Sua conta não tem permissão para publicar este site.':
-      c==='capability_disabled'?'Este link não permite salvar pelo próprio site. Peça a atualização ao Claude.':
-      c==='leitura'?'Não consegui ler a página atual para salvar. Recarregue e tente de novo.':
-      'Não foi possível publicar agora ('+(c||'erro')+'). Tente de novo em instantes.','err');
+  msg(c==='conflict'?'O site foi atualizado em outro lugar ao mesmo tempo. Ele vai recarregar; suas alterações continuam guardadas, é só abrir o painel de novo.':errMsg(c),'err');
  }finally{busy=false;$('#edSave').disabled=false}
 }
-$('#edOpen').onclick=open;$('#edClose').onclick=close;$('#edSave').onclick=save;
+$('#edOpen').onclick=gate;$('#edClose').onclick=close;$('#edSave').onclick=save;
+$('#edExit').onclick=()=>{if(dirty&&!confirm('Sair sem publicar as alterações?'))return;dirty=false;sessionStorage.removeItem(OKK);$('#ed').hidden=true;document.documentElement.style.overflow=''};
 $('#edUndo').onclick=()=>{if(!dirty||confirm('Desfazer todas as alterações não publicadas?')){W=JSON.parse(JSON.stringify(ORIG));dirty=false;try{sessionStorage.removeItem(KEY)}catch(x){}drawBody();msg('Tudo voltou como está publicado.')}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ed').hidden)close()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#lg').hidden)closeGate();else if(!$('#ed').hidden)close()});
+let canEdit=location.hash==='#editar'||!(window.claude&&window.claude.use);
+const brand=document.querySelector('.brand');
+if(brand)brand.addEventListener('click',e=>{if(!canEdit)return;e.preventDefault();e.stopImmediatePropagation();gate()},true);
 const show=()=>$('#edOpen').classList.add('on');
 if(location.hash==='#editar')show();
 const cl=window.claude&&window.claude.use;
 if(cl){
- window.claude.use('user').then(u=>{if(u&&u.canEdit)Promise.resolve(u.canEdit()).then(v=>{if(v)show()})}).catch(()=>{});
+ window.claude.use('user').then(u=>{if(u&&u.canEdit)Promise.resolve(u.canEdit()).then(v=>{if(v){canEdit=true;if(brand)brand.title='Toque para entrar no painel'}})}).catch(()=>{});
  window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
  window.claude.use('assets').then(a=>{assets=a}).catch(()=>{});
 }
