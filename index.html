@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-08c";
+<script>/* sempre abrir a versão mais nova */window.PFO_VERSAO="2026-12-11a";
 (function(){try{fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(h=>{const m=h.match(/PFO_VERSAO="([^"]+)"/);
  if(m&&m[1]!==window.PFO_VERSAO){const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;u.searchParams.set("v",m[1]);location.replace(u.href)}}).catch(()=>{})}catch(e){}})();</script>
 
@@ -149,7 +149,7 @@ async function telaLogin(){
     try{const a=await sb().auth.signInWithPassword({email:await emailParaEntrar($("#lg").value),password:$("#sn").value});if(a.error)throw a.error;iniciar()}catch(e){$("#er").textContent=msgErro(e);$("#ok").disabled=false}}}
 
 const NOMES={admin:"Administrador",leitura:"Sem acesso aos dados"};
-const LINKS=[["Proposta Porto Franco Online","propostas/online/"],["Proposta Painel de LED","propostas/painel/"]];
+const LINKS=[["Proposta Porto Franco Online","propostas/online/"],["Proposta Painel de LED","propostas/painel/"],["Central de Contatos","publicidade/contatos/"]];
 const linkDe=p=>new URL(p,PFO.base).href;
 function menu(p){
   $("#quem").textContent="Olá, "+p.login+(p.papel==="admin"?" · Administrador":"");
@@ -164,6 +164,7 @@ function menu(p){
    <a class="mod" href="painel/"><div class="ic">💡</div><div><b>Painel de LED</b><span>Clientes, pagamentos, despesas e relatórios do painel</span></div><i>›</i></a>
    <a class="mod" href="propostas/online/" target="_blank"><div class="ic">📝</div><div><b>Proposta Porto Franco Online</b><span>Planos de divulgação para enviar ao cliente</span></div><i>›</i></a>
    <a class="mod" href="propostas/painel/" target="_blank"><div class="ic">📄</div><div><b>Proposta Painel de LED</b><span>Proposta do painel para enviar ao cliente</span></div><i>›</i></a>
+   <a class="mod" href="publicidade/contatos/" target="_blank"><div class="ic">📇</div><div><b>Central de Contatos</b><span>Página pública com todos os contatos (no lugar do Linktree). Para editar, abra e toque em “Editar contatos”</span></div><i>›</i></a>
   </div>
   <div class="card"><b>💠 Gerar PIX</b><p class="mu">Escolha o cliente: o valor do contrato vem preenchido e pode ser editado.</p>
    <div class="row2"><select id="pxmod"><option value="online/main">📣 Publicidade</option><option value="painel/main">💡 Painel de LED</option></select><select id="pxcli"><option>Carregando…</option></select></div>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Central de Contatos · Porto Franco Online</title>
+<meta name="description" content="Todos os canais oficiais do Porto Franco Online: Instagram, WhatsApp comercial, grupo de notícias, e-mail, publicidade e envio de notícias.">
+<meta name="theme-color" content="#06111f">
+<meta property="og:title" content="Central de Contatos · Porto Franco Online">
+<meta property="og:description" content="Todos os canais oficiais do Porto Franco Online em um só lugar.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="logo-branco.png">
+<link rel="icon" href="../../logo.png">
+<link rel="apple-touch-icon" href="../../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="contatos.css?v=7">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body id="topo">
+<div id="curtain" aria-hidden="true"><div class="bar a" style="top:0"></div><div class="bar b" style="bottom:0"></div><img src="logo-branco.png" alt="" style="position:relative"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div id="prog" aria-hidden="true"></div>
+
+<div class="top">
+  <a class="lg" href="#topo" data-go="topo"><img src="logo-branco.png" alt="Porto Franco Online"><span>Central de Contatos</span></a>
+  <span class="sp"></span>
+  <button class="ibtn" type="button" id="shareTop" aria-label="Compartilhar"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg><span>Compartilhar</span></button>
+</div>
+<nav id="dots" aria-label="Seções"></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="lbx t" aria-hidden="true"></div><div class="lbx b" aria-hidden="true"></div>
+    <div class="story" id="heroStory" aria-hidden="true"></div>
+    <div class="meter" aria-hidden="true"><span id="hpN">01</span><i><b id="hpBar"></b></i><span id="hpT">04</span></div>
+    <div class="hero-in">
+      <img class="logo" src="logo-branco.png" alt="Porto Franco Online" width="760" height="495">
+      <div><span class="eyebrow"><b></b>Canais oficiais</span></div>
+      <h1 class="tt" id="heroTitle">Central de Contatos</h1>
+      <p class="lead" id="heroLead"></p>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><i></i>Role para ver</div>
+  </header>
+
+  <main id="story"></main>
+
+  <footer>
+    <img src="logo-branco.png" alt="Porto Franco Online"><br>
+    © <span id="ano"></span> <span id="fNome">Porto Franco Online</span> · Todos os direitos reservados<br>
+    <a class="adm" id="admLink" href="../../"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Área do administrador</a>
+  </footer>
+</div>
+
+<nav id="dock" aria-label="Atalhos"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<button class="b3 sm" id="edBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>Editar contatos</span></button>
+<div id="ed" role="dialog" aria-modal="true" aria-labelledby="edT" data-lenis-prevent>
+  <div class="pn">
+    <header><b id="edT">Editar Central de Contatos</b><span class="sp"></span><button class="ibtn" id="edClose" type="button" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></header>
+    <div class="bd" id="edBody"></div>
+    <div class="ft">
+      <div class="em" id="edMsg" role="status"></div>
+      <div class="row"><button class="b3" id="edSave" type="button">Salvar</button><button class="b3 n" id="edCancel" type="button">Cancelar</button></div>
+      <button class="b3 n sm" id="edReset" type="button">Voltar aos contatos de partida</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../config.js"></script>
+<script src="contatos-config.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="contatos.js?v=3"></script>
+</body>
+</html>
