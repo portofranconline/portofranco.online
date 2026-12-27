@@ -85,6 +85,8 @@ const isN=v=>typeof v==="number"&&isFinite(v);
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const fd=d=>d?String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear():"—";
 const S={oc:false,dup:false,f:{},tab:"ini",y:new Date().getFullYear(),m:new Date().getMonth(),d:null,db:null,all:true};
+/* id novo: maior número já usado por cliente OU por foto (foto de cliente apagado não pode ir para o novo) */
+const novoIdCliente=()=>String(Math.max(0,...[...Object.keys((S.d&&S.d.clientes)||{}),...Object.keys(S.f||{})].map(Number).filter(n=>Number.isFinite(n)))+1);
 const cl=()=>Object.entries((S.d&&S.d.clientes)||{}).map(([id,c])=>({id,...c})).sort((a,b)=>(a.dia||99)-(b.dia||99)||a.nome.localeCompare(b.nome));
 const pay=(c,y)=>{const a=(c.p&&c.p[y])||[];return Array.from({length:12},(_,i)=>a[i]===undefined||a[i]===null?"":a[i])};
 const ativo=c=>!c.oculto&&(c.status==="ATIVO"||c.status==="NEGATIVO");
@@ -304,7 +306,7 @@ if(d.d&&!t.closest("#sh"))return openDesp(d.d);if(t.id==="ddel"){await save({des
 if(d.t){S.tab=d.t;render()}else if(d.y){S.y=+d.y;render()}else if(d.m!==undefined&&!d.pm){S.m=+d.m;render()}else if(d.c)openCli(d.c);else if(t.id==="novo")openCli("");else if(t.id==="tog"){S.all=!S.all;render()}
 else if(t.id==="avs")openAviso(S.cur);else if(t.id==="avw"){const tx=encodeURIComponent($("#avt").value);const nm=t.dataset.num;window.open("https://wa.me/"+(nm||"")+"?text="+tx,"_blank")}
 else if(t.id==="fx")$("#sheet").classList.remove("on");else if(t.id==="bk")openCli(S.cur);else if(d.pm!==undefined)openPay(+d.pm);
-else if(t.id==="fsv"){const nome=$("#fn").value.trim().toUpperCase();if(!nome)return toast("Digite o nome do cliente.");const id=S.cur||String(Math.max(0,...Object.keys(S.d.clientes||{}).map(Number))+1);
+else if(t.id==="fsv"){const nome=$("#fn").value.trim().toUpperCase();if(!nome)return toast("Digite o nome do cliente.");const id=S.cur||novoIdCliente();
 await save({clientes:{[id]:{nome,plano:$("#fp").value,valor:parseFloat($("#fv").value)||0,ini:$("#fi").value,dia:+$("#fdia").value,cob:$("#fc").value,status:$("#fs").value,resp:$("#fr").value.trim(),tel:$("#ft").value.trim(),ig:$("#fg").value.trim(),obs:$("#fo").value.trim(),desde:$("#fds").value}}},"Cadastro salvo.");
 if(S.pf){try{await S.db.doc("fotos/"+id).set({d:S.pf})}catch(e){toast("Cadastro salvo, mas a foto não foi gravada.")}}$("#sheet").classList.remove("on")}
 else if(d.pset!==undefined){let v=d.pset;if(v==="num"){v=parseFloat($("#pv").value);if(!isN(v))return toast("Digite o valor.")}const a=pay(S.d.clientes[S.cur],S.y);a[S.pm]=v;await save({clientes:{[S.cur]:{p:{[S.y]:a},pg:{[S.y+"-"+(S.pm+1)]:(isN(v)||v==="PAGO")?hoje():""}}}},"Pagamento salvo.");openCli(S.cur)}
@@ -423,7 +425,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-oc],
   await save({clientes:{[id]:{oculto:v}}},v?"Cliente ocultado. Veja em \"Ocultos\".":"Cliente voltou para a lista.");return}
  if(t.dataset.del){const id=t.dataset.del,c=S.d.clientes[id];if(!c)return;
   if(!confirm("Apagar \""+c.nome+"\"?\n\nO cadastro e todos os pagamentos dele saem do sistema e NÃO dá para desfazer.\n\nSe só quer tirar da lista, use \"Ocultar\"."))return;
-  try{const cs={...S.d.clientes};delete cs[id];await S.db.doc("online/main").substituir({clientes:cs});toast("Cliente apagado.")}catch(x){toast("Não foi possível apagar: "+(x.message||x))}}
+  try{const at=await S.db.doc("online/main").get();const cs={...(((at.data&&at.data())||{}).clientes||{})};delete cs[id];await S.db.doc("online/main").substituir({clientes:cs});await S.db.doc("fotos/"+id).delete().catch(()=>{});toast("Cliente apagado.")}catch(x){toast("Não foi possível apagar: "+(x.message||x))}}
 },true);</script>
 </body></html>
 
